@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kit Cerita — Tracker Skor & Kuis Mini SKD</title>
+<meta name="description" content="Tracker skor tryout SKD CPNS dan kuis mini 15 soal dari Kit Cerita. Gratis, langsung dari HP, tanpa daftar akun.">
+<style>
+  :root{
+    --krem:#FFF1DC; --krem2:#FFE7C7; --teal:#0E4D4A; --teal2:#14665F;
+    --koral:#F26B4A; --koral-gelap:#D94F2E; --teks:#26302E; --muted:#6B7A76;
+    --putih:#FFFDF8; --garis:#EBD9BE; --hijau:#1E7D4F; --hijau-bg:#E2F3E8;
+    --merah:#B3382A; --merah-bg:#FBE7E2; --radius:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--krem); color:var(--teks); line-height:1.55;
+    padding:0 16px 48px;
+  }
+  .wrap{max-width:640px; margin:0 auto;}
+  header{padding:32px 0 8px; text-align:center;}
+  .logo{
+    display:inline-flex; align-items:center; gap:10px; font-weight:800;
+    font-size:1.6rem; color:var(--teal); letter-spacing:-.02em;
+  }
+  .logo .titik{color:var(--koral);}
+  .tagline{color:var(--muted); margin-top:6px; font-size:.98rem;}
+  .tagline strong{color:var(--teal);}
+  nav.tab{
+    display:flex; gap:8px; margin:22px 0 18px; background:var(--putih);
+    border:1.5px solid var(--garis); border-radius:999px; padding:6px;
+  }
+  nav.tab button{
+    flex:1; border:0; background:transparent; padding:12px 8px; border-radius:999px;
+    font-size:1rem; font-weight:700; color:var(--muted); cursor:pointer;
+    font-family:inherit; transition:background .15s,color .15s;
+  }
+  nav.tab button.aktif{background:var(--teal); color:#fff;}
+  section.panel{display:none;}
+  section.panel.aktif{display:block;}
+  .kartu{
+    background:var(--putih); border:1.5px solid var(--garis);
+    border-radius:var(--radius); padding:20px; margin-bottom:16px;
+  }
+  h2{font-size:1.2rem; color:var(--teal); margin-bottom:6px;}
+  h3{font-size:1.02rem; color:var(--teal); margin-bottom:10px;}
+  p.kecil, .kecil{font-size:.88rem; color:var(--muted);}
+  .field{margin-bottom:14px;}
+  label{display:block; font-weight:700; font-size:.95rem; margin-bottom:6px;}
+  label .maks{font-weight:400; color:var(--muted); font-size:.85rem;}
+  input[type=number]{
+    width:100%; padding:14px; font-size:1.15rem; font-family:inherit;
+    border:1.5px solid var(--garis); border-radius:12px; background:#fff; color:var(--teks);
+  }
+  input[type=number]:focus{outline:2.5px solid var(--koral); outline-offset:1px; border-color:var(--koral);}
+  .tombol{
+    display:block; width:100%; padding:15px; border:0; border-radius:12px;
+    background:var(--koral); color:#fff; font-size:1.05rem; font-weight:800;
+    font-family:inherit; cursor:pointer;
+  }
+  .tombol:active{background:var(--koral-gelap);}
+  .tombol.sekunder{background:var(--teal);}
+  .tombol:disabled{background:#D8CDB8; cursor:not-allowed;}
+  .hasil{margin-top:18px; display:none;}
+  .hasil.tampil{display:block;}
+  .baris-hasil{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:12px 14px; border-radius:12px; margin-bottom:8px; font-size:.98rem;
+  }
+  .baris-hasil.lolos{background:var(--hijau-bg);}
+  .baris-hasil.kurang{background:var(--merah-bg);}
+  .baris-hasil .nama{font-weight:800; color:var(--teal);}
+  .baris-hasil .status{font-weight:700; text-align:right;}
+  .lolos .status{color:var(--hijau);}
+  .kurang .status{color:var(--merah);}
+  .total{
+    text-align:center; padding:16px; border:2px dashed var(--garis);
+    border-radius:12px; margin-top:12px;
+  }
+  .total .angka{font-size:2rem; font-weight:800; color:var(--teal);}
+  .catatan{
+    background:var(--krem2); border-radius:12px; padding:14px 16px;
+    font-size:.9rem; margin-bottom:16px;
+  }
+  .catatan strong{color:var(--teal);}
+  .riwayat-item{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:12px 0; border-bottom:1px solid var(--garis); font-size:.95rem;
+  }
+  .riwayat-item:last-child{border-bottom:0;}
+  .riwayat-item .tgl{color:var(--muted); font-size:.85rem; display:block;}
+  .riwayat-item .skor{font-weight:700; color:var(--teal);}
+  .hapus{
+    border:1.5px solid var(--garis); background:#fff; color:var(--merah);
+    border-radius:10px; padding:8px 12px; font-family:inherit; font-weight:700;
+    cursor:pointer; font-size:.88rem; flex-shrink:0;
+  }
+  .kosong{color:var(--muted); text-align:center; padding:14px 0; font-size:.95rem;}
+  .progres-luar{background:var(--krem2); border-radius:999px; height:10px; overflow:hidden; margin-bottom:14px;}
+  .progres-dalam{background:var(--koral); height:100%; width:0; transition:width .25s;}
+  .label-soal{font-size:.85rem; font-weight:800; color:var(--koral-gelap); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px;}
+  .teks-soal{font-size:1.12rem; font-weight:600; margin-bottom:18px;}
+  .pilihan{display:block; width:100%; text-align:left; padding:15px 16px; margin-bottom:10px;
+    border:1.5px solid var(--garis); border-radius:12px; background:#fff;
+    font-family:inherit; font-size:1rem; color:var(--teks); cursor:pointer;}
+  .pilihan:active{border-color:var(--koral);}
+  .pilihan.terpilih{border-color:var(--koral); background:#FFF3EA; font-weight:700;}
+  .skor-kuis{display:flex; gap:10px; margin:16px 0;}
+  .skor-kuis .kotak{flex:1; text-align:center; background:var(--krem2); border-radius:12px; padding:14px 6px;}
+  .skor-kuis .kotak .n{font-size:1.5rem; font-weight:800; color:var(--teal); display:block;}
+  .skor-kuis .kotak .l{font-size:.82rem; color:var(--muted); font-weight:700;}
+  .bahas{padding:14px 0; border-bottom:1px solid var(--garis);}
+  .bahas:last-child{border-bottom:0;}
+  .bahas .soal{font-weight:700; margin-bottom:4px;}
+  .bahas .jawab{font-size:.95rem;}
+  .bahas .benar{color:var(--hijau); font-weight:700;}
+  .bahas .salah{color:var(--merah); font-weight:700;}
+  .bahas .penjelasan{font-size:.92rem; color:var(--muted); margin-top:4px;}
+  footer{margin-top:28px; text-align:center; font-size:.92rem; color:var(--muted);}
+  footer a{color:var(--teal); font-weight:700; text-decoration:none;}
+  footer .tautan{margin-bottom:12px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  footer .tautan a{
+    background:var(--putih); border:1.5px solid var(--garis); border-radius:999px;
+    padding:10px 18px;
+  }
+  .sembunyi{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">Kit Cerita<span class="titik">.</span></div>
+    <p class="tagline">Cerita, info &amp; kit praktis buat belajar, kerja, ngatur duit, sampai siap berangkat ✈️<br>
+    <strong>Seri pertama: persiapan SKD CPNS yang rapi dari HP.</strong></p>
+  </header>
+
+  <nav class="tab" role="tablist" aria-label="Pilih alat">
+    <button id="tab-tracker" class="aktif" role="tab" aria-selected="true" onclick="gantiTab('tracker')">📊 Tracker Skor</button>
+    <button id="tab-kuis" role="tab" aria-selected="false" onclick="gantiTab('kuis')">✏️ Kuis Mini</button>
+  </nav>
+
+  <!-- ============ TRACKER ============ -->
+  <section id="panel-tracker" class="panel aktif">
+    <div class="kartu">
+      <h2>Tracker Skor Tryout SKD</h2>
+      <p class="kecil" style="margin-bottom:16px;">Selesai tryout? Masukkan tiga skormu, langsung kelihatan subtes mana yang sudah lewat ambang batas dan mana yang masih harus dikejar.</p>
+
+      <div class="field">
+        <label for="in-twk">TWK — Tes Wawasan Kebangsaan <span class="maks">(maks 150 · ambang umum 65)</span></label>
+        <input type="number" id="in-twk" inputmode="numeric" min="0" max="150" placeholder="cth. 85">
+      </div>
+      <div class="field">
+        <label for="in-tiu">TIU — Tes Intelegensia Umum <span class="maks">(maks 175 · ambang umum 80)</span></label>
+        <input type="number" id="in-tiu" inputmode="numeric" min="0" max="175" placeholder="cth. 95">
+      </div>
+      <div class="field">
+        <label for="in-tkp">TKP — Tes Karakteristik Pribadi <span class="maks">(maks 225 · ambang umum 156)</span></label>
+        <input type="number" id="in-tkp" inputmode="numeric" min="0" max="225" placeholder="cth. 170">
+      </div>
+
+      <button class="tombol" onclick="hitungSkor()">Lihat Hasil &amp; Simpan</button>
+      <p id="galat-tracker" class="kecil sembunyi" style="color:var(--merah); margin-top:10px; font-weight:700;"></p>
+
+      <div id="hasil-tracker" class="hasil" aria-live="polite"></div>
+    </div>
+
+    <div class="catatan">
+      <strong>Catatan jujur:</strong> ambang batas di atas (TWK 65, TIU 80, TKP 156) adalah nilai ambang batas umum SKD yang selama ini dipakai. Ambang bisa berbeda untuk formasi tertentu dan bisa berubah mengikuti aturan terbaru — selalu cek pengumuman resmi instansi yang kamu lamar dan portal SSCASN. Riwayat tryout tersimpan <strong>di HP/browser kamu sendiri</strong>, bukan di server kami. Kalau ganti HP atau hapus data browser, riwayatnya ikut hilang.
+    </div>
+
+    <div class="kartu">
+      <h3>Riwayat Tryout</h3>
+      <div id="daftar-riwayat"></div>
+    </div>
+  </section>
+
+  <!-- ============ KUIS ============ -->
+  <section id="panel-kuis" class="panel">
+    <div class="kartu" id="kuis-mulai">
+      <h2>Kuis Mini SKD — 15 Soal</h2>
+      <p style="margin-bottom:12px;">Lima soal TWK, lima TIU, lima TKP. Satu soal per layar, selesai sekitar lima menit. Di akhir kamu dapat skor per subtes plus pembahasan tiap soal.</p>
+      <p class="kecil" style="margin-bottom:18px;">Ini soal latihan orisinal buat pemanasan dan cek posisi awalmu — bukan bocoran soal, dan hasil kuis ini bukan jaminan apa pun soal kelulusan. Anggap saja titik mulai.</p>
+      <button class="tombol" onclick="mulaiKuis()">Mulai Kuis</button>
+    </div>
+
+    <div class="kartu sembunyi" id="kuis-soal">
+      <div class="progres-luar"><div class="progres-dalam" id="progres"></div></div>
+      <div class="label-soal" id="label-soal"></div>
+      <div class="teks-soal" id="teks-soal"></div>
+      <div id="daftar-pilihan"></div>
+      <button class="tombol sekunder" id="tombol-lanjut" onclick="soalBerikutnya()" disabled>Lanjut</button>
+    </div>
+
+    <div class="kartu sembunyi" id="kuis-hasil">
+      <h2>Hasil Kuis Mini</h2>
+      <p class="kecil">Skor maksimum tiap subtes 25, total 75. Di SKD sungguhan jumlah soalnya jauh lebih banyak — ini cuma pemanasan.</p>
+      <div class="skor-kuis">
+        <div class="kotak"><span class="n" id="skor-twk">0</span><span class="l">TWK / 25</span></div>
+        <div class="kotak"><span class="n" id="skor-tiu">0</span><span class="l">TIU / 25</span></div>
+        <div class="kotak"><span class="n" id="skor-tkp">0</span><span class="l">TKP / 25</span></div>
+        <div class="kotak"><span class="n" id="skor-total">0</span><span class="l">TOTAL / 75</span></div>
+      </div>
+      <p id="pesan-hasil" style="margin-bottom:16px;"></p>
+      <button class="tombol" onclick="mulaiKuis()">Ulangi Kuis</button>
+      <h3 style="margin-top:24px;">Pembahasan</h3>
+      <div id="daftar-bahas"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="tautan">
+      <a href="https://www.threads.net/@kit.cerita" target="_blank" rel="noopener">Threads @kit.cerita</a>
+      <a href="https://lynk.id/kitcerita" target="_blank" rel="noopener">lynk.id/kitcerita</a>
+    </div>
+    <p>Kit Cerita adalah brand independen, tidak berafiliasi dengan BKN atau instansi pemerintah mana pun. Jadwal dan syarat resmi selalu cek di <a href="https://sscasn.bkn.go.id" target="_blank" rel="noopener">sscasn.bkn.go.id</a> dan pengumuman instansi tujuanmu.</p>
+  </footer>
+
+</div>
+
+<script>
+/* ================= TAB ================= */
+function gantiTab(nama){
+  ['tracker','kuis'].forEach(function(n){
+    document.getElementById('panel-'+n).classList.toggle('aktif', n===nama);
+    var t = document.getElementById('tab-'+n);
+    t.classList.toggle('aktif', n===nama);
+    t.setAttribute('aria-selected', n===nama ? 'true' : 'false');
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ================= TRACKER ================= */
+var SUBTES = [
+  {kunci:'twk', nama:'TWK', maks:150, ambang:65},
+  {kunci:'tiu', nama:'TIU', maks:175, ambang:80},
+  {kunci:'tkp', nama:'TKP', maks:225, ambang:156}
+];
+var KUNCI_SIMPAN = 'kitcerita-tracker-v1';
+
+function ambilRiwayat(){
+  try{
+    var mentah = localStorage.getItem(KUNCI_SIMPAN);
+    var data = mentah ? JSON.parse(mentah) : [];
+    return Array.isArray(data) ? data : [];
+  }catch(e){ return []; }
+}
+function simpanRiwayat(data){
+  try{ localStorage.setItem(KUNCI_SIMPAN, JSON.stringify(data)); }catch(e){}
+}
+
+function hitungSkor(){
+  var galat = document.getElementById('galat-tracker');
+  var nilai = {};
+  for (var i=0;i<SUBTES.length;i++){
+    var s = SUBTES[i];
+    var el = document.getElementById('in-'+s.kunci);
+    var v = el.value.trim() === '' ? NaN : Number(el.value);
+    if (isNaN(v) || v < 0 || v > s.maks){
+      galat.textContent = 'Skor ' + s.nama + ' harus angka antara 0 sampai ' + s.maks + '. Cek lagi ya.';
+      galat.classList.remove('sembunyi');
+      el.focus();
+      return;
+    }
+    nilai[s.kunci] = Math.round(v);
+  }
+  galat.classList.add('sembunyi');
+
+  var total = nilai.twk + nilai.tiu + nilai.tkp;
+  var html = '';
+  SUBTES.forEach(function(s){
+    var v = nilai[s.kunci];
+    var lolos = v >= s.ambang;
+    var status = lolos
+      ? '✅ Lewat ambang (+' + (v - s.ambang) + ')'
+      : '⚠️ Kurang ' + (s.ambang - v) + ' poin lagi';
+    html += '<div class="baris-hasil ' + (lolos ? 'lolos' : 'kurang') + '">' +
+      '<span class="nama">' + s.nama + ' · ' + v + ' <span style="font-weight:400;color:var(--muted)">/ ambang ' + s.ambang + '</span></span>' +
+      '<span class="status">' + status + '</span></div>';
+  });
+  var semuaLolos = SUBTES.every(function(s){ return nilai[s.kunci] >= s.ambang; });
+  html += '<div class="total"><div class="angka">' + total + ' <span style="font-size:1rem;color:var(--muted)">/ 550</span></div>' +
+    '<div class="kecil">' + (semuaLolos
+      ? 'Tiga-tiganya lewat ambang umum. Pertahankan, lalu kejar totalnya buat peringkat.'
+      : 'Fokus dulu ke subtes yang masih kurang — di SKD, satu subtes di bawah ambang berarti gugur meski totalnya tinggi.') +
+    '</div></div>';
+  var kotak = document.getElementById('hasil-tracker');
+  kotak.innerHTML = html;
+  kotak.classList.add('tampil');
+
+  var riwayat = ambilRiwayat();
+  riwayat.unshift({tanggal:new Date().toISOString(), twk:nilai.twk, tiu:nilai.tiu, tkp:nilai.tkp, total:total});
+  simpanRiwayat(riwayat);
+  tampilkanRiwayat();
+}
+
+function tampilkanRiwayat(){
+  var wadah = document.getElementById('daftar-riwayat');
+  var riwayat = ambilRiwayat();
+  if (!riwayat.length){
+    wadah.innerHTML = '<p class="kosong">Belum ada riwayat. Isi skor tryout pertamamu di atas, nanti tercatat di sini.</p>';
+    return;
+  }
+  wadah.innerHTML = riwayat.map(function(r, idx){
+    var tgl = new Date(r.tanggal);
+    var tglTeks = isNaN(tgl) ? '' : tgl.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) +
+      ' · ' + tgl.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+    return '<div class="riwayat-item"><div>' +
+      '<span class="skor">Total ' + r.total + '</span> · TWK ' + r.twk + ' · TIU ' + r.tiu + ' · TKP ' + r.tkp +
+      '<span class="tgl">' + tglTeks + '</span></div>' +
+      '<button class="hapus" onclick="hapusRiwayat(' + idx + ')" aria-label="Hapus riwayat ini">Hapus</button></div>';
+  }).join('');
+}
+function hapusRiwayat(idx){
+  var riwayat = ambilRiwayat();
+  riwayat.splice(idx,1);
+  simpanRiwayat(riwayat);
+  tampilkanRiwayat();
+}
+tampilkanRiwayat();
+
+/* ================= KUIS ================= */
+/* TWK & TIU: jawaban benar = 5 poin. TKP: tiap pilihan bernilai 1–5. */
+var SOAL = [
+  /* --- TWK --- */
+  {sub:'TWK', t:'Sila ketiga Pancasila, “Persatuan Indonesia”, dilambangkan dengan gambar …',
+   p:['Kepala banteng','Pohon beringin','Padi dan kapas','Rantai emas'], benar:1,
+   bahas:'Pohon beringin melambangkan sila ketiga, Persatuan Indonesia. Kepala banteng = sila keempat, padi dan kapas = sila kelima, rantai emas = sila kedua.'},
+  {sub:'TWK', t:'Menurut Pasal 1 ayat (2) UUD 1945, kedaulatan berada di tangan rakyat dan dilaksanakan menurut …',
+   p:['Keputusan presiden','Undang-Undang Dasar','Ketetapan MPR','Peraturan pemerintah'], benar:1,
+   bahas:'Pasal 1 ayat (2) UUD 1945: “Kedaulatan berada di tangan rakyat dan dilaksanakan menurut Undang-Undang Dasar.”'},
+  {sub:'TWK', t:'Semboyan “Bhinneka Tunggal Ika” berasal dari kitab Sutasoma karya …',
+   p:['Mpu Prapanca','Mpu Gandring','Mpu Tantular','Mpu Kanwa'], benar:2,
+   bahas:'“Bhinneka Tunggal Ika” dikutip dari Kakawin Sutasoma karya Mpu Tantular pada masa Kerajaan Majapahit.'},
+  {sub:'TWK', t:'Bahasa Indonesia diakui dan dijunjung sebagai bahasa persatuan dalam peristiwa …',
+   p:['Proklamasi Kemerdekaan, 17 Agustus 1945','Sumpah Pemuda, 28 Oktober 1928','Kongres Pemuda I, 30 April 1926','Lahirnya Budi Utomo, 20 Mei 1908'], benar:1,
+   bahas:'Butir ketiga Sumpah Pemuda (28 Oktober 1928) berbunyi: “Kami putra dan putri Indonesia menjunjung bahasa persatuan, bahasa Indonesia.”'},
+  {sub:'TWK', t:'Pasal 1 ayat (1) UUD 1945 menyatakan bahwa Negara Indonesia ialah negara kesatuan yang berbentuk …',
+   p:['Kerajaan','Federasi','Republik','Konfederasi'], benar:2,
+   bahas:'Pasal 1 ayat (1) UUD 1945: “Negara Indonesia ialah Negara Kesatuan, yang berbentuk Republik.”'},
+
+  /* --- TIU --- */
+  {sub:'TIU', t:'Lanjutan deret bilangan 3, 6, 11, 18, 27, … adalah …',
+   p:['36','38','40','35'], benar:1,
+   bahas:'Selisihnya bertambah: +3, +5, +7, +9, berikutnya +11. Jadi 27 + 11 = 38.'},
+  {sub:'TIU', t:'15% dari 240 adalah …',
+   p:['30','32','36','40'], benar:2,
+   bahas:'15% × 240 = 0,15 × 240 = 36.'},
+  {sub:'TIU', t:'Semua dokter adalah sarjana. Sebagian dokter adalah penulis. Kesimpulan yang pasti benar adalah …',
+   p:['Semua penulis adalah sarjana','Sebagian sarjana adalah penulis','Semua sarjana adalah dokter','Sebagian penulis bukan sarjana'], benar:1,
+   bahas:'Sebagian dokter yang penulis pasti juga sarjana (karena semua dokter sarjana), jadi sebagian sarjana adalah penulis. Pilihan lain tidak bisa dipastikan.'},
+  {sub:'TIU', t:'BUKU : MEMBACA = PISAU : …',
+   p:['Tajam','Dapur','Memotong','Besi'], benar:2,
+   bahas:'Hubungannya alat dan kegunaannya: buku digunakan untuk membaca, pisau digunakan untuk memotong.'},
+  {sub:'TIU', t:'Sebuah motor menempuh jarak 90 km dalam waktu 1,5 jam. Kecepatan rata-ratanya adalah …',
+   p:['50 km/jam','55 km/jam','60 km/jam','75 km/jam'], benar:2,
+   bahas:'Kecepatan = jarak ÷ waktu = 90 ÷ 1,5 = 60 km/jam.'},
+
+  /* --- TKP (nilai 1–5 per pilihan) --- */
+  {sub:'TKP', t:'Seorang warga datang ke kantormu dengan wajah kesal karena berkasnya belum selesai, padahal antrean sedang panjang. Sikapmu …',
+   p:[
+     {teks:'Menyuruhnya menunggu tanpa penjelasan karena semua orang juga antre', nilai:2},
+     {teks:'Menyapa dengan tenang, menjelaskan posisi berkasnya dan perkiraan waktu selesai', nilai:5},
+     {teks:'Mengalihkan ke rekan lain agar tidak perlu menghadapi warga yang marah', nilai:1},
+     {teks:'Meminta maaf lalu memintanya kembali besok saja', nilai:3}],
+   bahas:'Pelayanan publik yang baik: tetap tenang, beri informasi yang jelas soal proses dan perkiraan waktu. Mengalihkan tanggung jawab adalah pilihan terburuk.'},
+  {sub:'TKP', t:'Atasanmu meminta laporan selesai hari ini, tetapi data dari unit lain belum masuk. Kamu …',
+   p:[
+     {teks:'Menyerahkan laporan seadanya tanpa memberi tahu ada data yang kurang', nilai:1},
+     {teks:'Menunggu saja sampai data datang, tanpa kabar ke atasan', nilai:2},
+     {teks:'Menghubungi unit terkait untuk mempercepat data dan memberi tahu atasan soal kendalanya beserta rencana penyelesaian', nilai:5},
+     {teks:'Mengisi data yang kurang dengan perkiraan agar laporan terlihat lengkap', nilai:1}],
+   bahas:'Profesionalisme: proaktif mengejar data dan transparan soal kendala. Mengarang data melanggar integritas, menyerahkan tanpa keterangan juga tidak bertanggung jawab.'},
+  {sub:'TKP', t:'Dalam kerja tim, pendapatmu ditolak mayoritas anggota padahal kamu yakin pendapatmu lebih baik. Kamu …',
+   p:[
+     {teks:'Tetap menjalankan caramu sendiri karena yakin paling benar', nilai:1},
+     {teks:'Menerima keputusan tim dan berkontribusi penuh menjalankannya', nilai:5},
+     {teks:'Ikut menjalankan, tetapi sengaja tidak maksimal agar terbukti pendapatmu yang benar', nilai:1},
+     {teks:'Diam dan menjauh dari tim sampai proyek selesai', nilai:2}],
+   bahas:'Kerja sama: keputusan tim yang sudah disepakati dijalankan dengan komitmen penuh, meski berbeda dari pendapat pribadi.'},
+  {sub:'TKP', t:'Kantor menerapkan aplikasi baru untuk pencatatan kerja dan kamu belum terbiasa. Kamu …',
+   p:[
+     {teks:'Tetap memakai cara lama karena lebih nyaman', nilai:1},
+     {teks:'Belajar mandiri dari panduan dan bertanya ke rekan yang sudah bisa sampai terbiasa', nilai:5},
+     {teks:'Meminta rekan mengisikan datamu setiap hari', nilai:2},
+     {teks:'Menunggu sampai ada pelatihan resmi, selama itu tidak mencatat', nilai:3}],
+   bahas:'Adaptasi teknologi: mau belajar dan memanfaatkan sumber yang ada. Menolak perubahan atau bergantung terus ke rekan menunjukkan sikap yang kurang baik.'},
+  {sub:'TKP', t:'Kamu menemukan kesalahan pada data yang sudah terlanjur kamu kirim ke pimpinan. Kamu …',
+   p:[
+     {teks:'Diam saja, berharap tidak ada yang menyadari', nilai:1},
+     {teks:'Segera melapor, menjelaskan kesalahannya, dan mengirim data perbaikan', nilai:5},
+     {teks:'Menunggu ditanya dulu baru mengaku', nilai:2},
+     {teks:'Menyalahkan sistem agar tidak terlihat sebagai kesalahanmu', nilai:1}],
+   bahas:'Integritas: mengakui kesalahan dan memperbaikinya secepatnya. Menyembunyikan atau melempar kesalahan adalah sikap terburuk.'}
+];
+
+var soalKe = 0, jawaban = [], pilihanTerpilih = -1;
+
+function mulaiKuis(){
+  soalKe = 0; jawaban = []; pilihanTerpilih = -1;
+  document.getElementById('kuis-mulai').classList.add('sembunyi');
+  document.getElementById('kuis-hasil').classList.add('sembunyi');
+  document.getElementById('kuis-soal').classList.remove('sembunyi');
+  tampilkanSoal();
+}
+function tampilkanSoal(){
+  var s = SOAL[soalKe];
+  pilihanTerpilih = -1;
+  document.getElementById('progres').style.width = (soalKe / SOAL.length * 100) + '%';
+  document.getElementById('label-soal').textContent = s.sub + ' · Soal ' + (soalKe+1) + ' dari ' + SOAL.length;
+  document.getElementById('teks-soal').textContent = s.t;
+  var wadah = document.getElementById('daftar-pilihan');
+  wadah.innerHTML = '';
+  s.p.forEach(function(p, i){
+    var b = document.createElement('button');
+    b.className = 'pilihan';
+    b.textContent = 'ABCD'[i] + '. ' + (typeof p === 'string' ? p : p.teks);
+    b.onclick = function(){
+      pilihanTerpilih = i;
+      var semua = wadah.querySelectorAll('.pilihan');
+      semua.forEach(function(x){ x.classList.remove('terpilih'); });
+      b.classList.add('terpilih');
+      document.getElementById('tombol-lanjut').disabled = false;
+    };
+    wadah.appendChild(b);
+  });
+  var lanjut = document.getElementById('tombol-lanjut');
+  lanjut.disabled = true;
+  lanjut.textContent = soalKe === SOAL.length - 1 ? 'Lihat Hasil' : 'Lanjut';
+}
+function soalBerikutnya(){
+  if (pilihanTerpilih < 0) return;
+  jawaban[soalKe] = pilihanTerpilih;
+  soalKe++;
+  if (soalKe < SOAL.length){ tampilkanSoal(); }
+  else { tampilkanHasilKuis(); }
+}
+function tampilkanHasilKuis(){
+  document.getElementById('kuis-soal').classList.add('sembunyi');
+  document.getElementById('kuis-hasil').classList.remove('sembunyi');
+  var skor = {TWK:0, TIU:0, TKP:0};
+  var bahasHtml = '';
+  SOAL.forEach(function(s, i){
+    var j = jawaban[i];
+    var poin, keterangan;
+    if (s.sub === 'TKP'){
+      poin = s.p[j].nilai;
+      var terbaik = Math.max.apply(null, s.p.map(function(p){ return p.nilai; }));
+      var idxTerbaik = s.p.findIndex(function(p){ return p.nilai === terbaik; });
+      keterangan = 'Jawabanmu: <strong>' + 'ABCD'[j] + '</strong> (' + poin + ' poin). Pilihan terbaik: <strong>' + 'ABCD'[idxTerbaik] + '</strong> (' + terbaik + ' poin).';
+    } else {
+      poin = (j === s.benar) ? 5 : 0;
+      keterangan = (j === s.benar)
+        ? '<span class="benar">Benar ✅</span> Jawabanmu ' + 'ABCD'[j] + '.'
+        : '<span class="salah">Kurang tepat.</span> Jawabanmu ' + 'ABCD'[j] + ', yang benar <strong>' + 'ABCD'[s.benar] + '</strong>.';
+    }
+    skor[s.sub] += poin;
+    bahasHtml += '<div class="bahas"><div class="soal">' + (i+1) + '. [' + s.sub + '] ' + s.t + '</div>' +
+      '<div class="jawab">' + keterangan + '</div>' +
+      '<div class="penjelasan">' + s.bahas + '</div></div>';
+  });
+  var total = skor.TWK + skor.TIU + skor.TKP;
+  document.getElementById('skor-twk').textContent = skor.TWK;
+  document.getElementById('skor-tiu').textContent = skor.TIU;
+  document.getElementById('skor-tkp').textContent = skor.TKP;
+  document.getElementById('skor-total').textContent = total;
+  var terendah = ['TWK','TIU','TKP'].reduce(function(a,b){ return skor[a] <= skor[b] ? a : b; });
+  document.getElementById('pesan-hasil').textContent =
+    'Subtes yang paling perlu kamu kejar dari hasil ini: ' + terendah + '. ' +
+    'Catat skor tryout sungguhanmu di tab Tracker Skor biar perkembangannya kelihatan dari minggu ke minggu.';
+  document.getElementById('daftar-bahas').innerHTML = bahasHtml;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
